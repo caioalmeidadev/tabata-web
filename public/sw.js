@@ -1,16 +1,14 @@
-const CACHE_NAME = "tabata-pro-v4";
+const CACHE_NAME = "tabata-pro-v5";
 const APP_SHELL_URLS = [
   "/",
+  "/stopwatch",
+  "/timer",
   "/workout/new",
   "/manifest.json",
   "/icons/icon-192x192.png",
   "/icons/icon-512x512.png",
   "/icons/icon-maskable-512x512.png",
   "/icons/apple-touch-icon.png",
-  "/sounds/gong-single.mp3",
-  "/sounds/gong-double.mp3",
-  "/sounds/gong-triple.mp3",
-  "/sounds/1926.mp3",
   "/sounds/1926-single.mp3",
   "/sounds/1926-end-single.mp3",
 ];

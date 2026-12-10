@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Clock, Copy, Pencil, Play, RefreshCw, Repeat, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ interface WorkoutCardProps {
 }
 
 export function WorkoutCard({ workout, onDelete }: WorkoutCardProps) {
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const totalDurationSec = getTotalWorkoutDurationSeconds(workout);
   const firstRound = workout.rounds[0];
   const workInterval = firstRound?.intervals.find((i) => i.type === "work");
@@ -100,39 +102,69 @@ export function WorkoutCard({ workout, onDelete }: WorkoutCardProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            {!workout.isPreset && onDelete && (
-              <button
-                type="button"
-                onClick={() => onDelete(workout.id)}
-                aria-label={`Excluir treino ${workout.name}`}
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#232323] text-[#9CA3AF] transition hover:bg-[#FF3B30]/20 hover:text-[#FF3B30] cursor-pointer"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+            {confirmingDelete && onDelete ? (
+              <>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="h-10 px-3"
+                  onClick={() => setConfirmingDelete(false)}
+                  aria-label="Cancelar exclusão"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="h-10 px-3"
+                  onClick={() => {
+                    setConfirmingDelete(false);
+                    onDelete(workout.id);
+                  }}
+                  aria-label={`Confirmar exclusão do treino ${workout.name}`}
+                >
+                  Excluir
+                </Button>
+              </>
+            ) : (
+              <>
+                {!workout.isPreset && onDelete && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingDelete(true)}
+                    aria-label={`Excluir treino ${workout.name}`}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#232323] text-[#9CA3AF] transition hover:bg-[#FF3B30]/20 hover:text-[#FF3B30] cursor-pointer"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+
+                <Link
+                  href={`/workout/${workout.id}`}
+                  aria-label={
+                    workout.isPreset
+                      ? `Personalizar preset ${workout.name}`
+                      : `Editar treino ${workout.name}`
+                  }
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#232323] text-white transition hover:bg-white/15"
+                >
+                  {workout.isPreset ? (
+                    <Copy className="h-4 w-4" />
+                  ) : (
+                    <Pencil className="h-4 w-4" />
+                  )}
+                </Link>
+
+                <Link href={`/workout/${workout.id}/play`}>
+                  <Button size="sm" className="h-10 px-4">
+                    <Play className="h-4 w-4 fill-current" />
+                    Iniciar
+                  </Button>
+                </Link>
+              </>
             )}
-
-            <Link
-              href={`/workout/${workout.id}`}
-              aria-label={
-                workout.isPreset
-                  ? `Personalizar preset ${workout.name}`
-                  : `Editar treino ${workout.name}`
-              }
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#232323] text-white transition hover:bg-white/15"
-            >
-              {workout.isPreset ? (
-                <Copy className="h-4 w-4" />
-              ) : (
-                <Pencil className="h-4 w-4" />
-              )}
-            </Link>
-
-            <Link href={`/workout/${workout.id}/play`}>
-              <Button size="sm" className="h-10 px-4">
-                <Play className="h-4 w-4 fill-current" />
-                Iniciar
-              </Button>
-            </Link>
           </div>
         </div>
       </div>

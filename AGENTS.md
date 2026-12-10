@@ -42,16 +42,19 @@ Este documento orienta agentes de IA e desenvolvedores que atuam no código do *
 
 ```text
 src/
-  app/                  # Rotas App Router (/, /workout/new, /workout/[id], /workout/[id]/play)
+  app/                  # Rotas App Router (/, /stopwatch, /timer, /workout/new, /workout/[id], /workout/[id]/play)
   components/
     layout/             # AppHeader, PageContainer, BottomActions
+    pwa/                # InstallPwaBanner, SwRegister
+    settings/           # SoundSettingsModal
     timer/              # TimerDisplay, TimerHeader, TimerControls, TimerNext, TimerStats, TimerProgress
     workout/            # WorkoutCard, WorkoutEditor, RoundEditor, IntervalEditor, inputs numéricos
     ui/                 # Primitivos base (Button, Card, Input)
   constants/            # presets.ts (Classic Tabata, HIIT) e theme.ts
   engine/               # timer-engine.ts e workout-runner.ts (máquina de estados pura)
+  hooks/                # use-pwa-install.ts
   services/             # audio.service.ts e storage.service.ts
-  stores/               # timer.store.ts, workout.store.ts, settings.store.ts
+  stores/               # timer.store.ts, workout.store.ts, settings.store.ts, stopwatch.store.ts, countdown.store.ts
   types/                # workout.ts e timer.ts
 ```
 
@@ -60,6 +63,7 @@ src/
 Antes de concluir qualquer alteração ou realizar commits, valide:
 
 ```bash
-npx tsc --noEmit
-npm run build
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm build
 ```

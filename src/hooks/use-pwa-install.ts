@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -13,38 +13,85 @@ interface BeforeInstallPromptEvent extends Event {
 
 const DISMISSED_KEY = "tabata.pwaDismissed";
 
+const noopSubscribe = () => () => {};
+const getServerFalse = () => false;
+
+function getStandaloneSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: fullscreen)").matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true
+  );
+}
+
+function subscribeStandalone(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const standaloneQuery = window.matchMedia("(display-mode: standalone)");
+  const fullscreenQuery = window.matchMedia("(display-mode: fullscreen)");
+  standaloneQuery.addEventListener("change", onStoreChange);
+  fullscreenQuery.addEventListener("change", onStoreChange);
+  return () => {
+    standaloneQuery.removeEventListener("change", onStoreChange);
+    fullscreenQuery.removeEventListener("change", onStoreChange);
+  };
+}
+
+function getIosSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
+  const ua = window.navigator.userAgent.toLowerCase();
+  return (
+    /iphone|ipad|ipod/.test(ua) &&
+    !(window as unknown as { MSStream?: unknown }).MSStream
+  );
+}
+
+function getDismissedSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(DISMISSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function subscribeDismissed(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === DISMISSED_KEY || e.key === null) {
+      onStoreChange();
+    }
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
 export function usePwaInstall() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
-  const [isStandalone, setIsStandalone] = useState(false);
-  const [isIos, setIsIos] = useState(false);
-  const [isDismissed, setIsDismissed] = useState(false);
+  const [installedInSession, setInstalledInSession] = useState(false);
+  const [dismissedInSession, setDismissedInSession] = useState(false);
+
+  const isStandaloneMatch = useSyncExternalStore(
+    subscribeStandalone,
+    getStandaloneSnapshot,
+    getServerFalse
+  );
+  const isIos = useSyncExternalStore(
+    noopSubscribe,
+    getIosSnapshot,
+    getServerFalse
+  );
+  const storedDismissed = useSyncExternalStore(
+    subscribeDismissed,
+    getDismissedSnapshot,
+    getServerFalse
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-
-    const standaloneMatch =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.matchMedia("(display-mode: fullscreen)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone ===
-        true;
-
-    setIsStandalone(standaloneMatch);
-
-    const ua = window.navigator.userAgent.toLowerCase();
-    const iosDevice =
-      /iphone|ipad|ipod/.test(ua) &&
-      !(window as unknown as { MSStream?: unknown }).MSStream;
-    setIsIos(iosDevice);
-
-    try {
-      const savedDismiss = window.localStorage.getItem(DISMISSED_KEY);
-      if (savedDismiss === "1") {
-        setIsDismissed(true);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
@@ -52,7 +99,7 @@ export function usePwaInstall() {
     };
 
     const handleAppInstalled = () => {
-      setIsStandalone(true);
+      setInstalledInSession(true);
       setDeferredPrompt(null);
     };
 
@@ -84,7 +131,7 @@ export function usePwaInstall() {
   };
 
   const dismissBanner = () => {
-    setIsDismissed(true);
+    setDismissedInSession(true);
     if (typeof window !== "undefined") {
       try {
         window.localStorage.setItem(DISMISSED_KEY, "1");
@@ -94,6 +141,8 @@ export function usePwaInstall() {
     }
   };
 
+  const isStandalone = isStandaloneMatch || installedInSession;
+  const isDismissed = storedDismissed || dismissedInSession;
   const canInstallNative = !isStandalone && deferredPrompt !== null;
   const showIosGuide = !isStandalone && isIos && !deferredPrompt;
 

@@ -57,6 +57,32 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Cronômetro",
+      "short_name": "Cronômetro",
+      "description": "Abre o cronômetro progressivo com registro de voltas",
+      "url": "/stopwatch",
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Timer Simples",
+      "short_name": "Timer",
+      "description": "Abre o temporizador regressivo rápido",
+      "url": "/timer",
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

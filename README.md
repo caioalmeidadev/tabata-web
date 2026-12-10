@@ -19,11 +19,17 @@ Cronômetro web responsivo de treino intervalado (Tabata / HIIT), projetado com 
   - Exibição da próxima etapa, barra de progresso do intervalo/treino e contadores de `Repeats` e `Cycles` restantes.
   - Controles completos: **Pausar**, **Continuar**, **Avançar etapa**, **Voltar etapa**, **Parar** e **Modo Tela Cheia**.
   - Suporte a **Screen Wake Lock API** (mantém a tela acesa durante o treino).
-- **Alertas Sonoros e Vibração:**
+- **Alertas Sonoros, Personalização & Vibração:**
+  - Personalizador completo de sons da academia (**Sino de Boxe**, apitos, buzina, anilha olímpica, sirene e beeps digitais) com escolha independente para início (`Work`), fim/descanso (`Rest` / conclusão), controle de volume e preview ao vivo.
   - Beeps regressivos nos últimos 3 segundos (`3, 2, 1`) gerados via **Web Audio API** (zero latência e funcionamento 100% offline).
-  - Alertas sonoros distintos para início de `WORK`, início de `REST` e conclusão do treino (`FINISHED`).
   - Feedback háptico via **Vibration API** em dispositivos móveis compatíveis.
-- **Persistência Local:** Todos os treinos personalizados, preferências de áudio e último treino executado ficam salvos no `LocalStorage`.
+- **Cronômetro com Voltas (`/stopwatch`) & Timer Regressivo (`/timer`):**
+  - Cronômetro progressivo de alta precisão em centésimos de segundo com registro de voltas/parciais, destaque automático para volta mais rápida e mais lenta e som dedicado por volta.
+  - Timer regressivo simples com ajuste rápido de minutos/segundos, presets rápidos (`30s` a `30m`), acréscimos em tempo real (`+15s`, `+30s`, `+1m`) e alarme final.
+- **PWA Instalável e 100% Offline:**
+  - Manifesto PWA (`public/manifest.json`) com atalhos rápidos para treinos, Cronômetro e Timer Simples, além de banner inteligente de instalação para Android/Desktop e guia para iOS Safari.
+  - Service Worker (`public/sw.js`) com cache offline das rotas principais e ativos de áudio.
+- **Persistência Local:** Todos os treinos personalizados, preferências de áudio/tela cheia e último treino executado ficam salvos no `LocalStorage`.
 
 ---
 
@@ -43,23 +49,25 @@ Cronômetro web responsivo de treino intervalado (Tabata / HIIT), projetado com 
 1. **Instale as dependências:**
 
 ```bash
-npm install
+pnpm install
 ```
 
 2. **Inicie o servidor de desenvolvimento:**
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 3. **Acesse no navegador:**
    Abra [http://localhost:3000](http://localhost:3000).
 
-4. **Build de produção:**
+4. **Validação e build de produção:**
 
 ```bash
-npm run build
-npm start
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm build
+pnpm start
 ```
 
 ---
@@ -69,7 +77,9 @@ npm start
 ```text
 src/
 ├── app/
-│   ├── page.tsx                    # Dashboard inicial (Quick Start, Meus Treinos, Presets)
+│   ├── page.tsx                    # Dashboard inicial (Quick Start, Modos Extras, Meus Treinos, Presets)
+│   ├── stopwatch/page.tsx          # Cronômetro progressivo com registro de voltas
+│   ├── timer/page.tsx              # Timer regressivo direto com presets e ajustes ao vivo
 │   └── workout/
 │       ├── new/page.tsx            # Criação de novo treino
 │       └── [id]/
@@ -77,13 +87,17 @@ src/
 │           └── play/page.tsx       # Tela principal de execução do cronômetro
 ├── components/
 │   ├── layout/                     # AppHeader, PageContainer, BottomActions
+│   ├── pwa/                        # InstallPwaBanner, SwRegister
+│   ├── settings/                   # SoundSettingsModal
 │   ├── timer/                      # TimerDisplay, TimerHeader, TimerControls, TimerNext, TimerStats, TimerProgress
 │   ├── workout/                    # WorkoutCard, WorkoutEditor, RoundEditor, IntervalEditor, Inputs
 │   └── ui/                         # Button, Card, Input
 ├── constants/                      # Presets oficiais e tokens do tema esportivo
 ├── engine/                         # Timer Engine (baseado em Date.now()) e Workout Runner
+├── hooks/                          # Hook de instalação PWA (use-pwa-install)
+├── lib/                            # Utilitários de formatação de tempo e classes CSS
 ├── services/                       # Serviços de Web Audio/Vibração e LocalStorage
-├── stores/                         # Stores Zustand (timer, workout, settings)
+├── stores/                         # Stores Zustand (timer, workout, settings, stopwatch, countdown)
 └── types/                          # Interfaces TypeScript (Workout, TimerState)
 ```
 
