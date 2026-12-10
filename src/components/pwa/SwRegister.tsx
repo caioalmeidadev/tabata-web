@@ -1,10 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { WifiOff } from "lucide-react";
 
+function subscribeOnline(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("online", onStoreChange);
+  window.addEventListener("offline", onStoreChange);
+  return () => {
+    window.removeEventListener("online", onStoreChange);
+    window.removeEventListener("offline", onStoreChange);
+  };
+}
+
+function getOfflineSnapshot(): boolean {
+  return typeof navigator !== "undefined" ? !navigator.onLine : false;
+}
+
+function getServerOfflineSnapshot(): boolean {
+  return false;
+}
+
 export function SwRegister() {
-  const [isOffline, setIsOffline] = useState(false);
+  const isOffline = useSyncExternalStore(
+    subscribeOnline,
+    getOfflineSnapshot,
+    getServerOfflineSnapshot
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -15,20 +37,6 @@ export function SwRegister() {
         // Ignore SW registration errors in restricted environments
       });
     }
-
-    // Track online/offline status
-    const updateOnlineStatus = () => {
-      setIsOffline(!navigator.onLine);
-    };
-
-    updateOnlineStatus();
-    window.addEventListener("online", updateOnlineStatus);
-    window.addEventListener("offline", updateOnlineStatus);
-
-    return () => {
-      window.removeEventListener("online", updateOnlineStatus);
-      window.removeEventListener("offline", updateOnlineStatus);
-    };
   }, []);
 
   if (!isOffline) return null;
